@@ -1,0 +1,203 @@
+
+# ============================================================
+# PCSO LOTTO ANALYTICS API
+# BASE URL: http://localhost:8000/api/v1
+# ============================================================
+
+
+# ============================================================
+# 1. SYSTEM HEALTH
+# ============================================================
+
+# HEALTH CHECK
+# Checks whether the backend API is running.
+GET http://localhost:8000/api/v1/health
+
+
+# ============================================================
+# 2. GAME INFORMATION
+# ============================================================
+
+# AVAILABLE GAMES
+# Retrieves the list of all 9 supported PCSO lotto games.
+# Returns game configuration and supported number/digit ranges.
+GET http://localhost:8000/api/v1/games
+
+
+# ============================================================
+# 3. ALL LOTTO RESULTS
+# ============================================================
+
+# ALL GAMES
+# Retrieves historical draw results across all supported games.
+GET http://localhost:8000/api/v1/results
+
+
+# ============================================================
+# 4. INDIVIDUAL LOTTO RESULTS
+# ============================================================
+
+# ULTRA LOTTO 6/58
+GET http://localhost:8000/api/v1/results/6-58
+
+# GRAND LOTTO 6/55
+GET http://localhost:8000/api/v1/results/6-55
+
+# SUPER LOTTO 6/49
+GET http://localhost:8000/api/v1/results/6-49
+
+# MEGA LOTTO 6/45
+GET http://localhost:8000/api/v1/results/6-45
+
+# LOTTO 6/42
+GET http://localhost:8000/api/v1/results/6-42
+
+# 4D LOTTO
+# Preserves digit order and leading zeros.
+GET http://localhost:8000/api/v1/results/4d
+
+# 6D LOTTO
+# Preserves digit order and leading zeros.
+GET http://localhost:8000/api/v1/results/6d
+
+# 3D LOTTO (SWERTRES)
+# Includes historical results from supported draw schedules.
+GET http://localhost:8000/api/v1/results/3d
+
+# 2D LOTTO (EZ2)
+# Preserves draw order and supports repeated numbers.
+GET http://localhost:8000/api/v1/results/2d
+
+
+# ============================================================
+# 5. RESULT PAGINATION AND DATE FILTERING
+# ============================================================
+
+# These query parameters are supported by individual game results.
+# Default page: 1
+# Default limit: 20
+# Maximum limit: 100
+# Date format: YYYY-MM-DD
+
+# FIRST PAGE — DEFAULT LIMIT
+GET http://localhost:8000/api/v1/results/6-58?page=1
+
+# FIRST PAGE — 10 RECORDS
+GET http://localhost:8000/api/v1/results/6-58?page=1&limit=10
+
+# SECOND PAGE — 10 RECORDS
+GET http://localhost:8000/api/v1/results/6-58?page=2&limit=10
+
+# FILTER DRAWS FROM A DATE (INCLUSIVE)
+GET http://localhost:8000/api/v1/results/6-58?from=2026-01-01
+
+# FILTER DRAWS UP TO A DATE (INCLUSIVE)
+GET http://localhost:8000/api/v1/results/6-58?to=2026-11-28
+
+# FILTER DRAWS WITHIN A DATE RANGE (INCLUSIVE)
+GET http://localhost:8000/api/v1/results/6-58?from=2026-01-01&to=2026-11-28
+
+# COMBINE DATE FILTERING AND PAGINATION
+GET http://localhost:8000/api/v1/results/6-58?from=2026-01-01&to=2026-11-28&page=1&limit=20
+
+
+# ============================================================
+# 6. NUMBER FREQUENCY ANALYTICS
+# ============================================================
+
+# NUMBER FREQUENCY
+# Counts how often each number appears in historical draws.
+# Uses the historical results for the selected game.
+GET http://localhost:8000/api/v1/analytics/frequency/6-58
+
+
+# Other supported combination games
+GET http://localhost:8000/api/v1/analytics/frequency/6-55
+GET http://localhost:8000/api/v1/analytics/frequency/6-49
+GET http://localhost:8000/api/v1/analytics/frequency/6-45
+GET http://localhost:8000/api/v1/analytics/frequency/6-42
+
+
+# ============================================================
+# 7. NUMBER DISTRIBUTION ANALYTICS
+# ============================================================
+
+# NUMBER DISTRIBUTION
+# Analyzes historical number ranges and odd/even distribution.
+GET http://localhost:8000/api/v1/analytics/distribution/6-58
+
+
+# Other supported combination games
+GET http://localhost:8000/api/v1/analytics/distribution/6-55
+GET http://localhost:8000/api/v1/analytics/distribution/6-49
+GET http://localhost:8000/api/v1/analytics/distribution/6-45
+GET http://localhost:8000/api/v1/analytics/distribution/6-42
+
+
+# ============================================================
+# 8. HISTORICAL PATTERN ANALYTICS
+# ============================================================
+
+# HISTORICAL PATTERNS
+# Analyzes historical consecutive numbers, repeated numbers,
+# number gaps, draw sums, parity, and range compositions.
+GET http://localhost:8000/api/v1/analytics/patterns/6-58
+
+
+# Other supported combination games
+GET http://localhost:8000/api/v1/analytics/patterns/6-55
+GET http://localhost:8000/api/v1/analytics/patterns/6-49
+GET http://localhost:8000/api/v1/analytics/patterns/6-45
+GET http://localhost:8000/api/v1/analytics/patterns/6-42
+
+
+# ============================================================
+# 9. LOTTO NUMBER RECOMMENDATIONS / PREDICTIONS
+# ============================================================
+
+# PREDICTIONS
+# Generates and ranks candidate combinations using historical
+# frequency, recent frequency, parity, range, and sum heuristics.
+#
+# IMPORTANT:
+# These are statistical rankings, not actual probabilities.
+# Historical draw patterns do not guarantee future results.
+# Currently supports the five 6-number combination games only.
+GET http://localhost:8000/api/v1/predictions/6-58
+
+# CUSTOM CANDIDATE COUNT, RESULT LIMIT, AND RECENT DRAW WINDOW
+GET http://localhost:8000/api/v1/predictions/6-58?candidates=5000&limit=20&recent=30
+
+
+# Other supported prediction games
+GET http://localhost:8000/api/v1/predictions/6-55
+GET http://localhost:8000/api/v1/predictions/6-49
+GET http://localhost:8000/api/v1/predictions/6-45
+GET http://localhost:8000/api/v1/predictions/6-42
+
+
+# ============================================================
+# 10. ENDPOINT SUPPORT SUMMARY
+# ============================================================
+
+# SYSTEM
+# GET /health
+
+# GAME INFORMATION
+# GET /games
+
+# HISTORICAL RESULTS
+# GET /results
+# GET /results/:game
+
+# ANALYTICS
+# GET /analytics/frequency/:game
+# GET /analytics/distribution/:game
+# GET /analytics/patterns/:game
+
+# PREDICTIONS
+# GET /predictions/:game
+
+# BACKTESTING
+# Backtesting currently runs through the internal service/test scripts.
+# No public backtest API endpoint has been confirmed.
