@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const { getPredictionsByGame } = require("../services/prediction.service");
@@ -32,7 +33,7 @@ async function test() {
         })),
       );
 
-      const valid = result.recommendations.every((item) => {
+      const validRecommendations = result.recommendations.every((item) => {
         return (
           item.combination.length === 6 &&
           new Set(item.combination).size === 6 &&
@@ -46,11 +47,91 @@ async function test() {
         );
       });
 
-      console.log("Valid recommendations:", valid);
-
-      if (!valid) {
-        throw new Error(`Validation failed for ${slug}.`);
+      if (!validRecommendations) {
+        throw new Error(`Invalid recommendations for ${slug}.`);
       }
+
+      const validBreakdown = result.recommendations.every((item) => {
+        const factors = [
+          "frequency",
+          "recentFrequency",
+          "parity",
+          "range",
+          "sum",
+        ];
+
+        return (
+          item.breakdown &&
+          factors.every(
+            (factor) =>
+              Number.isFinite(item.breakdown[factor]) &&
+              item.breakdown[factor] >= 0,
+          )
+        );
+      });
+
+      if (!validBreakdown) {
+        throw new Error(`Invalid score breakdown for ${slug}.`);
+      }
+
+      const validAnalysis = result.recommendations.every((item) => {
+        const analysis = item.analysis;
+
+        return (
+          analysis &&
+          analysis.historicalFrequency.numbers.length === 6 &&
+          analysis.recentFrequency.numbers.length === 6 &&
+          analysis.parity.odd + analysis.parity.even === 6 &&
+          analysis.range.distribution.low +
+            analysis.range.distribution.middle +
+            analysis.range.distribution.high ===
+            6 &&
+          Number.isFinite(analysis.sum.combinationSum) &&
+          Number.isFinite(analysis.sum.historicalAverage)
+        );
+      });
+
+      if (!validAnalysis) {
+        throw new Error(`Invalid recommendation analysis for ${slug}.`);
+      }
+
+      const topRecommendation = result.recommendations[0];
+
+      console.log("\nTop Recommendation Explanation:");
+      console.log(
+        "Combination:",
+        topRecommendation.combination.join(" - "),
+      );
+
+      console.log(
+        "Historical Frequency:",
+        topRecommendation.analysis.historicalFrequency,
+      );
+
+      console.log(
+        "Recent Frequency:",
+        topRecommendation.analysis.recentFrequency,
+      );
+
+      console.log(
+        "Parity:",
+        topRecommendation.analysis.parity,
+      );
+
+      console.log(
+        "Range:",
+        topRecommendation.analysis.range,
+      );
+
+      console.log(
+        "Sum:",
+        topRecommendation.analysis.sum,
+      );
+
+      console.log("\nValidation:");
+      console.log("Valid combinations:", validRecommendations);
+      console.log("Valid breakdown:", validBreakdown);
+      console.log("Valid analysis:", validAnalysis);
     }
 
     console.log("\nALL PREDICTION TESTS PASSED.");

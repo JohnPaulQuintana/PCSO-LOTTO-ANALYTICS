@@ -62,6 +62,8 @@ function calculateFrequencyScores(draws, game, recentDrawCount) {
   return {
     historicalFrequency,
     recentFrequency,
+    totalDraws: draws.length,
+    recentDraws: recentDraws.length,
     maxHistoricalFrequency: Math.max(...historicalFrequency.values()),
     maxRecentFrequency: Math.max(...recentFrequency.values()),
   };
@@ -143,7 +145,6 @@ function calculateCombinationMetrics(
     combination.length;
 
   const oddCount = combination.filter((number) => number % 2 !== 0).length;
-
   const evenCount = combination.length - oddCount;
 
   const parityScore =
@@ -181,22 +182,82 @@ function calculateCombinationMetrics(
     0,
   );
 
+  const sumDifference = combinationSum - sumStats.average;
+
   const sumScore = sumStats.maximumDeviation
     ? Math.max(
         0,
-        100 -
-          (Math.abs(combinationSum - sumStats.average) /
-            sumStats.maximumDeviation) *
-            100,
+        100 - (Math.abs(sumDifference) / sumStats.maximumDeviation) * 100,
       )
     : 100;
 
+  const numberDetails = combination.map((number) => {
+    const historicalAppearances = frequencyData.historicalFrequency.get(number);
+
+    const recentAppearances = frequencyData.recentFrequency.get(number);
+
+    return {
+      number,
+      historicalAppearances,
+      historicalRate: round(
+        (historicalAppearances / frequencyData.totalDraws) * 100,
+      ),
+      recentAppearances,
+      recentRate: round((recentAppearances / frequencyData.recentDraws) * 100),
+    };
+  });
+
   return {
-    frequency: round(frequencyScore),
-    recentFrequency: round(recentFrequencyScore),
-    parity: round(parityScore),
-    range: round(rangeScore),
-    sum: round(sumScore),
+    metrics: {
+      frequency: round(frequencyScore),
+      recentFrequency: round(recentFrequencyScore),
+      parity: round(parityScore),
+      range: round(rangeScore),
+      sum: round(sumScore),
+    },
+
+    analysis: {
+      historicalFrequency: {
+        totalDraws: frequencyData.totalDraws,
+        numbers: numberDetails.map((item) => ({
+          number: item.number,
+          appearances: item.historicalAppearances,
+          appearanceRate: item.historicalRate,
+        })),
+      },
+
+      recentFrequency: {
+        recentDrawCount: frequencyData.recentDraws,
+        numbers: numberDetails.map((item) => ({
+          number: item.number,
+          appearances: item.recentAppearances,
+          appearanceRate: item.recentRate,
+        })),
+      },
+
+      parity: {
+        odd: oddCount,
+        even: evenCount,
+        description: `${oddCount} odd and ${evenCount} even numbers`,
+      },
+
+      range: {
+        boundaries: rangeBoundaries,
+        distribution: {
+          low: lowCount,
+          middle: middleCount,
+          high: highCount,
+        },
+        description: `${lowCount} low, ${middleCount} middle, and ${highCount} high numbers`,
+      },
+
+      sum: {
+        combinationSum,
+        historicalAverage: round(sumStats.average),
+        differenceFromAverage: round(sumDifference),
+        description: `Combination total is ${combinationSum}, compared with a historical average of ${round(sumStats.average)}.`,
+      },
+    },
   };
 }
 
@@ -268,7 +329,7 @@ function scoreCombinations(combinations, draws, game, options = {}) {
   const scoredCombinations = combinations.map((combination) => {
     validateCombination(combination, game);
 
-    const metrics = calculateCombinationMetrics(
+    const { metrics, analysis } = calculateCombinationMetrics(
       combination,
       game,
       frequencyData,
@@ -290,6 +351,7 @@ function scoreCombinations(combinations, draws, game, options = {}) {
       combination: [...combination].sort((a, b) => a - b),
       score: round(totalScore),
       breakdown,
+      analysis,
     };
   });
 
@@ -305,7 +367,33 @@ function scoreCombinations(combinations, draws, game, options = {}) {
   }));
 }
 
+function analyzeCombination(combination, draws, game, options = {}) {
+  validateCombination(combination, game);
+
+  const [result] = scoreCombinations([combination], draws, game, options);
+
+  const rating =
+    result.score >= 80
+      ? "Strong historical alignment"
+      : result.score >= 60
+        ? "Moderate historical alignment"
+        : result.score >= 40
+          ? "Limited historical alignment"
+          : "Low historical alignment";
+
+  return {
+    combination: result.combination,
+    score: result.score,
+    rating,
+    breakdown: result.breakdown,
+    analysis: result.analysis,
+    disclaimer:
+      "This score measures historical statistical alignment. It is not a probability of winning or an indication of future lottery outcomes.",
+  };
+}
+
 module.exports = {
   scoreCombinations,
+  analyzeCombination,
   DEFAULT_WEIGHTS,
 };

@@ -1,4 +1,3 @@
-
 const express = require("express");
 const cors = require("cors");
 
@@ -31,6 +30,7 @@ app.use(
   }),
 );
 
+// Parse JSON request bodies.
 app.use(express.json());
 
 app.get("/api/v1/health", (req, res) => {
@@ -41,14 +41,30 @@ app.get("/api/v1/health", (req, res) => {
   });
 });
 
+// API routes.
 app.use("/api/v1", routes);
 
+// Centralized error handler.
 app.use((err, req, res, next) => {
   console.error(err);
 
-  res.status(502).json({
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid request. Please check your submitted numbers.",
+    });
+  }
+
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({
+      success: false,
+      message: "Request is too large.",
+    });
+  }
+
+  return res.status(err.statusCode || 500).json({
     success: false,
-    message: "Unable to process request",
+    message: "Unable to process your request. Please try again.",
     error: process.env.NODE_ENV === "development" ? err.message : undefined,
   });
 });

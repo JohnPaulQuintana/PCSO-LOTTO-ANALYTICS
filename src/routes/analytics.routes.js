@@ -12,6 +12,10 @@ const {
   getPatternAnalysisController,
 } = require("../controllers/pattern.controller");
 
+const {
+  analyzeCombinationController,
+} = require("../controllers/analytics.controller");
+
 const router = express.Router();
 
 // GET /api/v1/analytics/frequency/:game
@@ -22,5 +26,8 @@ router.get("/distribution/:game", getDistributionController);
 
 // GET /api/v1/analytics/patterns/:game
 router.get("/patterns/:game", getPatternAnalysisController);
+
+// POST /api/v1/analytics/analyze/:game
+router.post("/analyze/:game", analyzeCombinationController);
 
 module.exports = router;
