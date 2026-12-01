@@ -1,5 +1,5 @@
 const express = require("express");
-const { validate: isUUID } = require("uuid");
+const { randomUUID } = require("crypto");
 
 const {
   trackVisitor,
@@ -8,10 +8,17 @@ const {
 
 const router = express.Router();
 
+// Validate UUID format
+const isUUID = (value) =>
+  typeof value === "string" &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    value,
+  );
+
 // POST /api/v1/visitors/track
 router.post("/track", async (req, res, next) => {
   try {
-    const { visitorId } = req.body;
+    const { visitorId } = req.body || {};
 
     if (!visitorId || !isUUID(visitorId)) {
       return res.status(400).json({
